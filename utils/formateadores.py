@@ -1,18 +1,21 @@
 import re
 
+
 def normalizar_telefono(telefono):
     """
-    ELimina espacios, guiones y parentesis del telefono.
+    Elimina espacios, guiones y paréntesis del teléfono.
     """
-
-    telefono = telefono.strip()
+    if not telefono:
+        return ""
+    telefono = str(telefono).strip()
     telefono = re.sub(r"[ \-()]", "", telefono)
     return telefono
 
+
 def capitalizar_texto(texto):
     """
-    capitalizar el texto
+    Capitaliza el texto de forma segura (acepta None o vacío).
     """
-    texto = texto.strip()
-    return texto.title()
-
+    if not texto:
+        return ""
+    return str(texto).strip().title()

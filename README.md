@@ -112,7 +112,7 @@ pip install pyinstaller
 pyinstaller "Agenda Telefonica.spec"
 ```
 
-El ejecutable se encontrará en `dist/Agenda Telefonica/Agenda Telefonica.exe`
+El ejecutable se encontrará en `dist/Agenda Telefonica.exe`
 
 ## 🎨 Funcionalidades de la GUI
 

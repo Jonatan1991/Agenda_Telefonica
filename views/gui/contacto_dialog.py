@@ -170,8 +170,8 @@ class ContactoDialog(QDialog):
         # SECCIÓN 1: Datos personales
         sec_personal, grid_p = self._crear_seccion("DATOS PERSONALES")
         grid_p.addWidget(self._campo("Nombre *", self.input_nombre), 0, 0)
-        grid_p.addWidget(self._campo("Primer apellido *", self.input_apellido_1), 0, 1)
-        grid_p.addWidget(self._campo("Segundo apellido *", self.input_apellido_2), 0, 2)
+        grid_p.addWidget(self._campo("Primer apellido", self.input_apellido_1), 0, 1)
+        grid_p.addWidget(self._campo("Segundo apellido", self.input_apellido_2), 0, 2)
         c_layout.addWidget(sec_personal)
 
         # SECCIÓN 2: Información de contacto
@@ -211,7 +211,7 @@ class ContactoDialog(QDialog):
         f_layout.setContentsMargins(22, 12, 22, 12)
         f_layout.setSpacing(10)
 
-        lbl_req = QLabel("* Campos obligatorios")
+        lbl_req = QLabel("* Campo obligatorio")
         lbl_req.setObjectName("mutedText")
 
         self.btn_cancelar = QPushButton("Cancelar")

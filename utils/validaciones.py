@@ -5,24 +5,20 @@ from utils.formateadores import normalizar_telefono, capitalizar_texto
 # VALIDACIONES DE LA AGENDA
 # ==========================================
 
+
 def validar_nombre(nombre):
     """Valida que el nombre tenga al menos 2 caracteres."""
-    
-
-    if not nombre or len(nombre.strip()) < 2:
+    if not nombre or len(str(nombre).strip()) < 2:
         raise ValueError("El nombre debe tener al menos 2 caracteres")
-    
-    nombre = capitalizar_texto(nombre)
-    
-    return nombre.strip()
+
+    return capitalizar_texto(nombre)
 
 
 def validar_telefono(telefono):
     """
-    Valida que el teléfono tenga entre 9 y 15 dígitos. 
-    y lo formateamos para que todos tengan el mismo formato
+    Valida que el teléfono tenga entre 9 y 15 dígitos
+    y lo normaliza para mantener un formato uniforme.
     """
-
     telefono = normalizar_telefono(telefono)
 
     if telefono.startswith("+"):
@@ -38,25 +34,30 @@ def validar_telefono(telefono):
 
     return telefono
 
+
 def validar_email(email):
     """Valida el formato de un email."""
-    if not email or len(email.strip()) == 0:
+    if not email or len(str(email).strip()) == 0:
         raise ValueError("El email no puede estar vacío")
 
+    email_limpio = str(email).strip()
     patron = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
 
-    if not re.match(patron, email):
+    if not re.match(patron, email_limpio):
         raise ValueError("Escriba un email válido, ej: correo@dominio.com")
 
-    return email
+    return email_limpio
 
 
-def validar_apellido(apellido):
-    """Valida que el apellido tenga al menos 2 caracteres."""
-    
-    if not apellido or len(apellido.strip()) < 2:
+def validar_apellido(apellido, obligatorio=False):
+    """Valida que el apellido tenga al menos 2 caracteres si se proporciona."""
+    texto = str(apellido).strip() if apellido else ""
+    if not texto:
+        if obligatorio:
+            raise ValueError("El apellido debe tener al menos 2 caracteres")
+        return ""
+
+    if len(texto) < 2:
         raise ValueError("El apellido debe tener al menos 2 caracteres")
-    
-    apellido = capitalizar_texto(apellido)
-    
-    return apellido.strip()
+
+    return capitalizar_texto(texto)
