@@ -1,49 +1,45 @@
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QToolBar, QWidgetAction, QMenu, QToolButton
+from PySide6.QtWidgets import QToolBar, QMenu, QToolButton
+
+from views.gui.components.icons import icon_plus, icon_upload, icon_refresh, icon_menu
 
 
-def crear_toolbar(parent):
-    toolbar = QToolBar("Acciones")
-    toolbar.setMovable(False)
-    parent.addToolBar(toolbar)
+def crear_menu_archivo(parent):
+    """Crea un botón de menú moderno para integrarlo en el encabezado."""
+    menu_acciones = QMenu("Archivo", parent)
 
-    accion_agregar = QWidgetAction(parent)
-    accion_importar = QWidgetAction(parent)
-    accion_refrescar = QWidgetAction(parent)
+    accion_agregar = QAction(icon_plus("#2563EB", 15), "Nuevo contacto", parent)
+    accion_importar = QAction(icon_upload("#047857", 15), "Importar desde Excel", parent)
+    accion_refrescar = QAction(icon_refresh("#334155", 15), "Actualizar lista", parent)
+    accion_salir = QAction("Salir", parent)
 
     accion_agregar.triggered.connect(parent.abrir_formulario)
     accion_importar.triggered.connect(parent.importar_excel)
     accion_refrescar.triggered.connect(parent.cargar_contactos)
-
-    accion_salir = QAction("Salir", parent)
     accion_salir.triggered.connect(parent.close)
 
-    # toolbar.addAction(accion_agregar)
-    # toolbar.addAction(accion_importar)
-    # toolbar.addAction(accion_refrescar)
-
-    menu_acciones = QMenu("Archivo", parent)
     menu_acciones.addAction(accion_agregar)
     menu_acciones.addAction(accion_importar)
     menu_acciones.addAction(accion_refrescar)
     menu_acciones.addSeparator()
     menu_acciones.addAction(accion_salir)
 
-    # toolbar.addSeparator()
-    # toolbar.addAction(accion_salir)
-
-    accion_agregar.setText("Añadir")
-    accion_importar.setText("Importar Excel")
-    accion_refrescar.setText("Actualizar")
-
-    boton_menu = QToolButton()
-    boton_menu.setText("Archivo")
+    boton_menu = QToolButton(parent)
+    boton_menu.setObjectName("menuButton")
+    boton_menu.setIcon(icon_menu("#334155", 16))
+    boton_menu.setToolTip("Opciones de archivo")
+    boton_menu.setCursor(Qt.CursorShape.PointingHandCursor)
     boton_menu.setMenu(menu_acciones)
-    boton_menu.setPopupMode(QToolButton.InstantPopup)
-    toolbar.addWidget(boton_menu)
+    boton_menu.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
 
-    
+    return boton_menu
 
-    
 
+def crear_toolbar(parent):
+    """Conservado por compatibilidad si se requiere una barra clásica."""
+    toolbar = QToolBar("Acciones", parent)
+    toolbar.setMovable(False)
+    parent.addToolBar(toolbar)
+    toolbar.addWidget(crear_menu_archivo(parent))
     return toolbar
