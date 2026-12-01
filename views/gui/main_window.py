@@ -174,7 +174,7 @@ class MainWindow(QMainWindow):
         self.btn_refrescar.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_refrescar.clicked.connect(self.cargar_contactos)
 
-        self.btn_importar = QPushButton("Importar Excel")
+        self.btn_importar = QPushButton("Importar Excel / CSV")
         self.btn_importar.setObjectName("excelBtn")
         self.btn_importar.setIcon(icon_upload("#047857", 15))
         self.btn_importar.setIconSize(QSize(15, 15))
@@ -217,7 +217,7 @@ class MainWindow(QMainWindow):
         self.lbl_empty_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.lbl_empty_subtitle = QLabel(
-            "Añade tu primer contacto manualmente o importa un listado desde Excel."
+            "Añade tu primer contacto manualmente o importa un listado desde Excel o CSV."
         )
         self.lbl_empty_subtitle.setObjectName("emptySubtitle")
         self.lbl_empty_subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -233,7 +233,7 @@ class MainWindow(QMainWindow):
         self.btn_empty_action.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_empty_action.clicked.connect(self._accion_empty_state)
 
-        self.btn_empty_import = QPushButton("Importar Excel")
+        self.btn_empty_import = QPushButton("Importar Excel / CSV")
         self.btn_empty_import.setObjectName("excelBtn")
         self.btn_empty_import.setIcon(icon_upload("#047857", 15))
         self.btn_empty_import.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -400,12 +400,12 @@ class MainWindow(QMainWindow):
         dialogo.exec()
 
     def importar_excel(self):
-        """Importa contactos desde un archivo Excel."""
+        """Importa contactos desde un archivo Excel (.xlsx) o CSV (.csv) con limpieza automática."""
         ruta_archivo, _ = QFileDialog.getOpenFileName(
             self,
-            "Seleccionar archivo Excel",
+            "Seleccionar archivo Excel o CSV",
             "",
-            "Archivos Excel (*.xlsx);;Todos los archivos (*.*)",
+            "Excel y CSV (*.xlsx *.csv);;Archivos Excel (*.xlsx);;Archivos CSV (*.csv);;Todos los archivos (*.*)",
         )
 
         if not ruta_archivo:
@@ -413,11 +413,23 @@ class MainWindow(QMainWindow):
 
         try:
             resultado = self.controller.importar_contactos_excel(ruta_archivo)
+            stats = resultado.get("estadisticas") or {}
+            duplicados = stats.get("duplicados") or []
+            omitidas = stats.get("omitidas", 0)
 
             mensaje = "Importación completada:\n\n"
             mensaje += f"Contactos importados: {resultado['contactos_importados']}\n"
+            if omitidas:
+                mensaje += f"Filas omitidas (cabeceras/vacías): {omitidas}\n"
+            if duplicados:
+                mensaje += f"Posibles duplicados detectados: {len(duplicados)}\n"
             mensaje += f"Errores de importación: {len(resultado['errores_importacion'])}\n"
             mensaje += f"Errores de agregado: {len(resultado['errores_agregado'])}\n"
+
+            if duplicados:
+                mensaje += "\nAlgunos duplicados detectados:\n" + "\n".join(duplicados[:5])
+                if len(duplicados) > 5:
+                    mensaje += f"\n... y {len(duplicados) - 5} más"
 
             if resultado["errores_importacion"]:
                 mensaje += "\nErrores de importación:\n" + "\n".join(resultado["errores_importacion"][:5])

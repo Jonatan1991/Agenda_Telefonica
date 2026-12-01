@@ -10,7 +10,7 @@ def crear_menu_archivo(parent):
     menu_acciones = QMenu("Archivo", parent)
 
     accion_agregar = QAction(icon_plus("#2563EB", 15), "Nuevo contacto", parent)
-    accion_importar = QAction(icon_upload("#047857", 15), "Importar desde Excel", parent)
+    accion_importar = QAction(icon_upload("#047857", 15), "Importar Excel / CSV", parent)
     accion_refrescar = QAction(icon_refresh("#334155", 15), "Actualizar lista", parent)
     accion_salir = QAction("Salir", parent)
 

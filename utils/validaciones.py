@@ -16,7 +16,7 @@ def validar_nombre(nombre):
 
 def validar_telefono(telefono):
     """
-    Valida que el teléfono tenga entre 9 y 15 dígitos
+    Valida que el teléfono o extensión tenga entre 3 y 15 dígitos
     y lo normaliza para mantener un formato uniforme.
     """
     telefono = normalizar_telefono(telefono)
@@ -29,8 +29,8 @@ def validar_telefono(telefono):
     if not numero.isdigit():
         raise ValueError("El teléfono solo puede contener números")
 
-    if len(numero) < 9 or len(numero) > 15:
-        raise ValueError("El teléfono debe tener entre 9 y 15 dígitos")
+    if len(numero) < 3 or len(numero) > 15:
+        raise ValueError("El teléfono o extensión debe tener entre 3 y 15 dígitos")
 
     return telefono
 

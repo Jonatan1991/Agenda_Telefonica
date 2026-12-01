@@ -25,11 +25,12 @@ class AgendaController:
 
     def importar_contactos_excel(self, ruta_archivo):
         """
-        Importa contactos desde un archivo Excel y los agrega a la agenda,
+        Importa contactos desde un archivo Excel (.xlsx) o CSV (.csv),
+        ejecutando automáticamente la limpieza/migración de datos y
         guardando el archivo JSON una sola vez al finalizar.
         """
         import_controller = ImportController()
-        contactos, errores, estadisticas = import_controller.importar_excel(ruta_archivo)
+        contactos, errores, estadisticas = import_controller.importar_archivo(ruta_archivo)
 
         contactos_agregados = 0
         errores_agregado = []
