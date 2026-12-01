@@ -49,6 +49,25 @@ def icon_upload(color="#047857", size=16):
     return QIcon(pm)
 
 
+def icon_download(color="#334155", size=16):
+    pm, p = _make_canvas(size)
+    p.setPen(_pen(color, 1.8))
+    m = size / 2
+    # Flecha hacia abajo
+    p.drawLine(QPointF(m, size * 0.18), QPointF(m, size * 0.64))
+    p.drawLine(QPointF(m, size * 0.64), QPointF(size * 0.3, size * 0.44))
+    p.drawLine(QPointF(m, size * 0.64), QPointF(size * 0.7, size * 0.44))
+    # Bandeja inferior
+    path = QPainterPath()
+    path.moveTo(size * 0.18, size * 0.66)
+    path.lineTo(size * 0.18, size * 0.82)
+    path.lineTo(size * 0.82, size * 0.82)
+    path.lineTo(size * 0.82, size * 0.66)
+    p.drawPath(path)
+    p.end()
+    return QIcon(pm)
+
+
 def icon_refresh(color="#334155", size=16):
     pm, p = _make_canvas(size)
     p.setPen(_pen(color, 1.8))

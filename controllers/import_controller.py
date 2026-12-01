@@ -380,6 +380,16 @@ class ImportController:
                 mapeo[idx] = "apellidos"
             elif h == "tlf_nom" or "nombre" in h or "contacto" in h or "cliente" in h or "name" in h:
                 mapeo[idx] = "nombre"
+            elif h == "calle":
+                mapeo[idx] = "calle"
+            elif h in ("numero", "num", "nº", "no"):
+                mapeo[idx] = "numero"
+            elif h == "piso":
+                mapeo[idx] = "piso"
+            elif h == "puerta":
+                mapeo[idx] = "puerta"
+            elif h == "escalera":
+                mapeo[idx] = "escalera"
             elif h == "tlf_dir" or "direccion" in h or "domicilio" in h or "calle" in h or "address" in h:
                 mapeo[idx] = "direccion"
             elif h == "tlf_pob" or "poblacion" in h or "provincia" in h or "ciudad" in h or "localidad" in h or "municipio" in h:
@@ -713,6 +723,11 @@ class ImportController:
             "pares_telefono": [],  # lista de (telefono, nota)
             "emails": [],
             "direcciones": [],
+            "calle": "",
+            "numero": "",
+            "piso": "",
+            "puerta": "",
+            "escalera": "",
             "poblacion": "",
             "cp": "",
             "observaciones": "",
@@ -749,6 +764,16 @@ class ImportController:
             elif tipo.startswith("nota_"):
                 slot = int(tipo.split("_")[1])
                 slots_nota[slot] = valor_str
+            elif tipo == "calle":
+                datos["calle"] = valor_str
+            elif tipo == "numero":
+                datos["numero"] = valor_str
+            elif tipo == "piso":
+                datos["piso"] = valor_str
+            elif tipo == "puerta":
+                datos["puerta"] = valor_str
+            elif tipo == "escalera":
+                datos["escalera"] = valor_str
             elif tipo == "direccion":
                 # Extraer teléfonos si vinieron en Dirección (muy frecuente en la agenda antigua)
                 tels_en_dir = self._extraer_telefonos(valor_str, permitir_cortos=False)
@@ -942,7 +967,19 @@ class ImportController:
         return emails
 
     def _crear_direccion_inteligente(self, datos):
-        """Construye Direccion extrayendo calle, número, piso, puerta, escalera, CP y provincia."""
+        """Construye Direccion usando campos explícitos si existen o extrayéndolos de Dirección/Población."""
+        # Si vienen columnas explícitas de una exportación estructurada, usarlas directamente
+        if any(datos.get(k) for k in ("calle", "numero", "piso", "puerta", "escalera")):
+            return Direccion(
+                calle=datos.get("calle") or "",
+                numero=datos.get("numero") or "",
+                piso=datos.get("piso") or "",
+                puerta=datos.get("puerta") or "",
+                escalera=datos.get("escalera") or "",
+                cp=datos.get("cp") or "",
+                provincia=datos.get("poblacion") or "",
+            )
+
         texto_direccion = " ".join(datos["direcciones"]).strip()
         poblacion = (datos.get("poblacion") or "").strip()
         cp = (datos.get("cp") or "").strip()

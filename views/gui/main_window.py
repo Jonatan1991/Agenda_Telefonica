@@ -22,6 +22,7 @@ from views.gui.components.toolbar import crear_menu_archivo
 from views.gui.components.icons import (
     icon_plus,
     icon_upload,
+    icon_download,
     icon_refresh,
     icon_contacts_book,
 )
@@ -174,12 +175,21 @@ class MainWindow(QMainWindow):
         self.btn_refrescar.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_refrescar.clicked.connect(self.cargar_contactos)
 
-        self.btn_importar = QPushButton("Importar Excel / CSV")
+        self.btn_importar = QPushButton("Importar")
         self.btn_importar.setObjectName("excelBtn")
+        self.btn_importar.setToolTip("Importar contactos desde Excel (.xlsx) o CSV (.csv)")
         self.btn_importar.setIcon(icon_upload("#047857", 15))
         self.btn_importar.setIconSize(QSize(15, 15))
         self.btn_importar.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_importar.clicked.connect(self.importar_excel)
+
+        self.btn_exportar = QPushButton("Exportar")
+        self.btn_exportar.setObjectName("secondaryBtn")
+        self.btn_exportar.setToolTip("Exportar contactos a Excel (.xlsx) o CSV (.csv)")
+        self.btn_exportar.setIcon(icon_download("#334155", 15))
+        self.btn_exportar.setIconSize(QSize(15, 15))
+        self.btn_exportar.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_exportar.clicked.connect(self.exportar_contactos)
 
         self.btn_agregar = QPushButton("Nuevo contacto")
         self.btn_agregar.setObjectName("primaryBtn")
@@ -195,6 +205,7 @@ class MainWindow(QMainWindow):
         layout.addStretch(1)
         layout.addWidget(self.btn_refrescar)
         layout.addWidget(self.btn_importar)
+        layout.addWidget(self.btn_exportar)
         layout.addWidget(self.btn_agregar)
         layout.addWidget(self.btn_menu)
 
@@ -274,6 +285,8 @@ class MainWindow(QMainWindow):
         total = len(self._contactos)
         etiqueta = "1 contacto" if total == 1 else f"{total} contactos"
         self.lbl_badge_count.setText(etiqueta)
+        if hasattr(self, "btn_exportar"):
+            self.btn_exportar.setEnabled(total > 0)
         self._aplicar_filtro(self.buscador.get_text() if hasattr(self, "buscador") else "")
 
     def abrir_formulario(self):
@@ -446,3 +459,65 @@ class MainWindow(QMainWindow):
 
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Error durante la importación: {str(e)}")
+
+    def exportar_contactos(self):
+        """Exporta los contactos de la agenda (todos o los filtrados) a Excel (.xlsx) o CSV (.csv)."""
+        if not self._contactos:
+            QMessageBox.information(
+                self,
+                "Sin contactos",
+                "No hay contactos en la agenda para exportar.",
+            )
+            return
+
+        contactos_a_exportar = self._contactos
+        texto_filtro = self.buscador.get_text().strip() if hasattr(self, "buscador") else ""
+        if texto_filtro and len(self._contactos_filtrados) < len(self._contactos):
+            box = QMessageBox(self)
+            box.setWindowTitle("Exportar contactos")
+            box.setText(
+                f"Tienes una búsqueda activa con {len(self._contactos_filtrados)} de {len(self._contactos)} contactos.\n"
+                "¿Qué contactos quieres exportar?"
+            )
+            btn_filtrados = box.addButton(
+                f"Solo filtrados ({len(self._contactos_filtrados)})",
+                QMessageBox.ButtonRole.AcceptRole,
+            )
+            btn_todos = box.addButton(
+                f"Todos ({len(self._contactos)})",
+                QMessageBox.ButtonRole.ActionRole,
+            )
+            btn_cancelar = box.addButton("Cancelar", QMessageBox.ButtonRole.RejectRole)
+            box.exec()
+
+            clic = box.clickedButton()
+            if clic == btn_cancelar:
+                return
+            if clic == btn_filtrados:
+                contactos_a_exportar = self._contactos_filtrados
+            elif clic == btn_todos:
+                contactos_a_exportar = self._contactos
+
+        ruta_archivo, filtro_sel = QFileDialog.getSaveFileName(
+            self,
+            "Exportar contactos",
+            "agenda_contactos.xlsx",
+            "Archivo Excel (*.xlsx);;Archivo CSV (*.csv)",
+        )
+
+        if not ruta_archivo:
+            return
+
+        # Asegurar extensión acorde al filtro si el usuario no la escribió
+        if not ruta_archivo.lower().endswith((".xlsx", ".csv")):
+            ruta_archivo += ".csv" if "CSV" in filtro_sel else ".xlsx"
+
+        try:
+            total = self.controller.exportar_contactos(ruta_archivo, contactos_a_exportar)
+            QMessageBox.information(
+                self,
+                "Exportación completada",
+                f"Se han exportado {total} contactos correctamente en:\n{ruta_archivo}",
+            )
+        except Exception as e:
+            QMessageBox.critical(self, "Error al exportar", f"No se pudo exportar el archivo:\n{str(e)}")

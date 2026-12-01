@@ -1,6 +1,7 @@
 from models.agenda_models import AgendaTelefonica
 from models.contacto_models import Contacto
 from controllers.import_controller import ImportController
+from controllers.export_controller import ExportController
 
 
 class AgendaController:
@@ -51,3 +52,11 @@ class AgendaController:
             "errores_agregado": errores_agregado,
             "estadisticas": estadisticas,
         }
+
+    def exportar_contactos(self, ruta_archivo, contactos=None):
+        """
+        Exporta los contactos indicados (o todos los de la agenda) a Excel (.xlsx) o CSV (.csv).
+        """
+        datos = self.obtener_contactos() if contactos is None else contactos
+        export_controller = ExportController()
+        return export_controller.exportar_archivo(datos, ruta_archivo)
